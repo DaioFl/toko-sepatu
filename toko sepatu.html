@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toko Sepatu - Katalog</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">👟 KicksStore</div>
+        <a href="admin.php" class="btn btn-dark">Halaman Admin</a>
+    </nav>
+
+    <header class="hero">
+        <h1>Koleksi Sepatu Terbaru</h1>
+        <p>Temukan sepatu original favoritmu dengan stok ter-update langsung dari sistem.</p>
+    </header>
+
+    <main class="container">
+        <div id="katalog-sepatu" class="grid-produk">
+            <p>Memuat daftar sepatu...</p>
+        </div>
+    </main>
+
+    <script>
+        async function loadSepatu() {
+            const container = document.getElementById('katalog-sepatu');
+            try {
+                const response = await fetch('get_sepatu.php');
+                const data = await response.json();
+
+                if (data.length === 0) {
+                    container.innerHTML = '<p>Belum ada produk sepatu tersedia.</p>';
+                    return;
+                }
+
+                container.innerHTML = data.map(item => {
+                    const hargaRupiah = Number(item.harga).toLocaleString('id-ID');
+                    return `
+                        <div class="card">
+                            <img src="${item.gambar}" alt="${item.nama_sepatu}">
+                            <div class="card-body">
+                                <span class="badge">${item.merk}</span>
+                                <h3>${item.nama_sepatu}</h3>
+                                <p class="harga">Rp ${hargaRupiah}</p>
+                                <p class="stok">Stok tersedia: <strong>${item.stok}</strong> pasang</p>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } catch (error) {
+                container.innerHTML = '<p>Gagal mengambil data dari server PHP. Pastikan dibuka lewat localhost.</p>';
+            }
+        }
+
+        loadSepatu();
+    </script>
+</body>
+</html>
